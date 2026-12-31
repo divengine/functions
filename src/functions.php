@@ -254,11 +254,11 @@ function boolean(mixed $value): bool
  * Converts a given value to its string equivalent.
  *
  * @param mixed $value The value to be converted to a string.
- * @param callable $criteria A callable that determines if the value should be converted.
+ * @param callable|bool|null $criteria A callable that determines if the value should be converted.
  * 
  * @return string Returns the string equivalent of the input value.
  */
-function string(mixed $value, callable|bool $criteria = null): string
+function string(mixed $value, callable|bool|null $criteria = null): string
 {
 	if ($criteria !== null) {
 		if (is_callable($criteria)) {
@@ -577,12 +577,12 @@ function array_filter_stringable(?array $value): ?array
 /**
  * Array splice with associative keys and maintain association.
  * 
- * @param array $input
+ * @param array<mixed> $input
  * @param int|bool|string|float $offset
- * @param int|bool|string|float $key
+ * @param int|bool|string|float|null $key
  * @param int $length
  * @param mixed $replacement
- * @return array
+ * @return array<mixed>
  */
 function array_splice_assoc(array &$input, int|bool|string|float $offset, int|bool|string|float|null $key, int $length = 0, mixed $replacement = []): array
 {
@@ -593,7 +593,8 @@ function array_splice_assoc(array &$input, int|bool|string|float $offset, int|bo
 	$values = array_values($input);
 
 	// get the integer key of $offset in $keys
-	$numericOffset = array_search($offset, $keys);
+	// (an offset that is not a key gives false, which array_splice has always taken as 0)
+	$numericOffset = (int) array_search($offset, $keys);
 
 	// splice out a portion of $values
 	array_splice($values, $numericOffset, $length, $replacement);
@@ -602,6 +603,8 @@ function array_splice_assoc(array &$input, int|bool|string|float $offset, int|bo
 	array_splice($keys, $numericOffset, $length, $key);
 
 	// combine $keys and $values into $input
+	// (a bool or float key becomes an int, as PHP does with array keys)
+	$keys = array_map(fn ($k) => is_bool($k) || is_float($k) ? (int) $k : $k, $keys);
 	$input = array_combine($keys, $values);
 
 	return $input;
@@ -925,10 +928,10 @@ function is_false($value): bool
  * @param mixed   $complement
  * @param integer $level
  * @param boolean $strict
- * @param \ReflectionProperty   $propertyType
+ * @param \ReflectionProperty|null $propertyType
  * @return mixed
  */
-function cop(mixed &$source, mixed $complement, int $level = 0, bool $strict = false, \ReflectionProperty $propertyType = null)
+function cop(mixed &$source, mixed $complement, int $level = 0, bool $strict = false, ?\ReflectionProperty $propertyType = null)
 {
 	$null = null;
 
