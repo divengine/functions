@@ -958,7 +958,9 @@ function cop(mixed &$source, mixed $complement, int $level = 0, bool $strict = f
 				if (is_object($source)) {
 					if (property_exists($source, $key)) {
 						$property = new \ReflectionProperty($source, $key);
-						$property->setAccessible(true);
+						if (PHP_VERSION_ID < 80100) {
+							$property->setAccessible(true); // no effect since PHP 8.1, deprecated in 8.5
+						}
 
 						if (!$property->isInitialized($source)) {
 							$type = $property->getType();
