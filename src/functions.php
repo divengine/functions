@@ -1,7 +1,7 @@
 <?php
 
 /**
- * Divengine Functions for PHP
+ * Divengine PHP Functions
  * 
  * A collection of standalone functions designed to enhance PHP capabilities,
  * providing common utilities without external dependencies. 

@@ -1,4 +1,4 @@
-# Divengine Functions
+# Divengine PHP Functions
 
 A collection of standalone functions designed to enhance PHP and JavaScript capabilities, providing common utilities without external dependencies. Part of the divengine\* ecosystem, these functions offer atomic solutions that PHP & JS lacks natively.
 
